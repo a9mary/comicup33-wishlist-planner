@@ -6,7 +6,7 @@
 
 ## CP33 完整数据包
 
-仓库代码默认附带 36 条虚构示例制品和示例地图。需要使用完整版时，请到 [Releases](https://github.com/a9mary/comicup33-wishlist-planner/releases/tag/v14.0.0) 下载 `CP33-Full-Data-v14.zip`。
+仓库代码默认附带 36 条虚构示例制品和示例地图。需要使用完整版时，请到 [v14.0.0 Release](https://github.com/a9mary/comicup33-wishlist-planner/releases/tag/v14.0.0) 下载 `CP33-Full-Data-v14.zip`，并按压缩包内的《README-数据包安装说明.md》解压到仓库根目录。完整数据包含 116803 件制品、12468 条扩展详情和真实场馆地图。
 
 数据包包含 116803 条制品基础数据、12468 条扩展详情，以及真实场馆分区、街道、企业摊位和设施配置。把 ZIP 的全部内容解压到仓库根目录，也就是与 `package.json` 同级，解压时覆盖 `client/venue.js`，再按下方“在本机运行”的步骤构建和启动。构建成功时应显示制品 116803 条、扩展详情 12468 条。
 
@@ -23,7 +23,7 @@
 
 ```sh
 git clone --depth 1 https://github.com/a9mary/comicup33-wishlist-planner.git
-cd cp33
+cd comicup33-wishlist-planner
 npm ci
 npm run build
 npm run check
