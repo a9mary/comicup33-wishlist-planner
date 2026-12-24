@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CP33 制品筛选 · 心愿单与逛摊路线</title>
+<meta name="description" content="查找 CP33 同人制品，按原作、类型、首发和售卖状态筛选，收藏心愿单，规划自己的逛摊路线。">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="site.css?v=6"><link rel="stylesheet" href="details.css?v=3">
+<link rel="stylesheet" href="ip.css">
+<link rel="stylesheet" href="mobile.css" media="(max-width:760px)">
+<link rel="stylesheet" href="tools.css?v=12">
+<link rel="stylesheet" href="team.css?v=11">
+<link rel="stylesheet" href="field.css?v=14">
+<script src="catalog.js" defer></script>
+</head>
+<body>
+<p class="sourceNote">本页使用虚构示例数据 · 仅供体验</p>
+<header><div class="wrap head">
+<button class="brand" id="home"><img src="logo.svg" width="45" height="45" alt=""><em>CP33</em> 制品筛选</button>
+<nav><button id="mapOpen" data-icon="pin" aria-haspopup="dialog">地图</button><button id="coop" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5q6 3 0 6m2 3q4 1 4 6"/></svg>协作</button><button id="wish" class="pink"></button></nav>
+</div></header>
+<div id="teamStrip" hidden><div class="wrap"><button id="teamInfo">协作中</button><span role="status" id="teamStatus"></span><button id="teamRetry">刷新</button></div></div>
+<div id="catalog">
+<section class="hero">
+<div class="scene wrap">
+<img class="ticket" src="ticket.svg" alt=""><img class="rabbit" src="rabbit.svg" alt="">
+<div class="find">
+<form id="search"><span data-icon="search"></span><input type="search" id="q" placeholder="搜索标题、IP、标签、社团、作者或摊位" aria-label="搜索制品" autocomplete="off"><button type="button" id="clearSearch" aria-label="清空搜索" data-icon="close" hidden></button><button class="primary" type="submit">搜索</button></form>
+<div id="cats"></div>
+</div></div></section>
+<main class="wrap">
+<div id="subtypes" hidden></div>
+<div id="queryInfo" hidden></div>
+<div id="filterHome"><div id="filterControls"><section class="ipPanel" aria-label="IP 偏好">
+ <div class="ipRow">
+  <button id="pref" data-icon="sliders" aria-haspopup="dialog">设置 IP 偏好</button>
+  <span id="ipHint">选择想关注或屏蔽的作品</span>
+  <div class="ipToggles">
+   <label><input type="checkbox" id="only" role="switch" aria-label="只看关注">只看关注<b id="followCount">0</b></label>
+   <label><input type="checkbox" id="hide" role="switch" aria-label="隐藏屏蔽">隐藏屏蔽<b id="blockCount">0</b></label>
+  </div>
+ </div>
+ <div id="ipTags" hidden></div>
+</section>
+<div class="filters">
+<div class="selectors"><label class="select"><span data-icon="pin"></span><select id="hall" aria-label="场馆筛选"><option value="">全部场馆</option><option value="1">1.1 壹馆</option><option value="2">2.1 贰馆</option><option value="3">3.1 叁馆</option><option value="4">4.1 肆馆</option><option value="8">8.1 捌馆</option><option value="?">摊位待定</option></select></label>
+<label class="select"><span data-icon="spark"></span><select id="first" aria-label="首发筛选"><option value="">全部首发状态</option><option value="1">只看首发</option><option value="0">排除首发</option></select></label>
+<label class="select"><span data-icon="bag"></span><select id="status" aria-label="售卖状态"><option value="">全部售卖状态</option></select></label>
+</div>
+<div class="switches"><label><input type="checkbox" role="switch" id="rich">只看有详情</label>
+<button data-icon="reset" id="reset">重置</button></div>
+</div>
+</div></div>
+<div class="results"><button id="quickIP" class="pink" data-pref>IP 偏好</button><button id="moreFilters" data-icon="sliders" aria-haspopup="dialog">筛选</button><h1 id="heading">全部制品</h1><span id="total" aria-live="polite"></span>
+<button id="statsBtn" aria-label="查看 IP 和类型统计">统计</button>
+<label class="select sort"><span data-icon="sort"></span><b aria-hidden="true" id="sortLabel">热度优先</b><select aria-label="制品排序" id="sort"><option value="hot">热度优先</option><option value="bRank">摊位顺序</option></select></label></div>
+<button class="pink" hidden id="placeChip"></button>
+<div id="loading" role="status" hidden></div>
+<div id="items" class="grid"></div>
+<div id="pages"></div>
+</main></div>
+<main class="wrap" id="mine" hidden></main>
+<footer><button id="feedback">Bug 反馈 / 建议</button>© mary-go-round<span>·</span> 场馆及摊位仅作示意
+ <details id="privacy"><summary>匿名访问统计</summary>按日汇总页面打开、浏览器估计数、小屏打开及清单、路线和地图的使用次数。统计不上传访客标识、搜索词或清单。协作时按最近 90 秒活跃窗口估算在线数。<label><input type="checkbox" id="optOut">不计入匿名统计</label></details></footer>
+<dialog id="feedbackBox" aria-label="Bug 反馈与建议">
+ <div class="bar"><h2>反馈与建议</h2><button data-close data-icon="close" aria-label="关闭反馈"></button></div>
+ <p>欢迎到 GitHub 提交建议。请遮住协作码和私人清单。</p>
+ <div id="profileQR"></div>
+ <a class="primary" href="https://github.com/a9mary/cp33/issues" target="_blank" rel="noopener noreferrer">打开 GitHub Issues</a>
+</dialog>
+<dialog id="venue" aria-label="场馆地图">
+ <div class="mapHead"><div class="bar"><h2>场馆地图</h2><button data-close data-icon="close" aria-label="关闭地图"></button></div>
+ <input type="search" id="mapQuery" placeholder="搜 IP、街道、企业摊或设施" aria-label="地图搜索">
+ <div id="mapTabs"></div></div>
+ <p class="muted">演示地图 · 按环线排列，数字为待办件数。排区示意，非精确摊位图。★ 为官方集章。</p>
+ <div id="mapBody"></div>
+</dialog>
+<dialog id="filterBox" aria-label="更多筛选">
+ <div class="bar"><h2>更多筛选</h2><button data-close data-icon="close" aria-label="关闭筛选"></button></div>
+ <div id="filterSlot"></div><button class="primary" data-close>查看结果</button>
+</dialog>
+<dialog id="teamBox" aria-labelledby="teamHeading">
+ <div class="bar"><h2 id="teamHeading">心愿单协作</h2><button data-close data-icon="close" aria-label="关闭协作窗口"></button></div>
+ <section id="teamExisting" hidden>
+  <h3 id="teamTitle"></h3>
+  <p id="teamProgress"></p>
+  <div id="teamShare">
+   <label for="teamCode">协作码</label>
+   <div class="codeLine"><input id="teamCode" readonly><button id="copyCode" class="pink">复制</button></div>
+   <div class="actions"><button class="outline" id="shareLink">分享链接</button><button class="outline" id="showQR">显示二维码</button></div><div id="inviteQR" hidden></div>
+   <p>链接、二维码和协作码仅发给同行的朋友。持码人都能增删制品、打星、盖戳、调整路线和标已逛。</p>
+  </div>
+  <div class="actions"><button class="primary" id="switchTeam"></button><button id="addPersonal" class="outline">追加个人清单</button></div>
+  <button id="forgetTeam"></button>
+ </section>
+ <section id="teamStart">
+  <h3>发起协作</h3>
+  <p id="teamIntro"></p>
+  <button id="createTeam" class="primary">生成协作码</button>
+  <h3>加入朋友的清单</h3>
+  <form id="joinTeam" class="codeLine"><input id="inviteCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="72" placeholder="粘贴朋友的协作码" aria-label="协作码" required><button class="pink">加入</button></form>
+ </section>
+ <section id="teamConfirm" hidden><p id="teamQuestion"></p><div class="actions"><button id="teamCancel" class="outline">取消</button><button class="primary" id="teamOK">确认</button></div></section>
+ <div role="status" id="teamMsg"></div>
+ <p class="teamNote">个人清单与 IP 偏好保留在本机。共享副本保存在服务器，30 天没有编辑后失效。现场网络差时请留意同步状态。</p>
+</dialog>
+<dialog id="removeBox" aria-labelledby="removeTitle" aria-describedby="removeItem removeHint">
+ <h2 id="removeTitle">从心愿单移出？</h2>
+ <p id="removeItem"></p>
+ <p class="muted" id="removeHint"></p>
+ <p id="removeError" role="alert" hidden>清单已更新，此次未移出。请返回查看后再试。</p>
+ <div class="actions">
+  <button class="outline" id="cancelRemove" data-close autofocus>取消</button>
+  <button class="primary" id="confirmRemove">确认移出</button>
+ </div>
+</dialog>
+<dialog id="stampBox" aria-labelledby="stampHeading">
+ <div class="bar"><h2 id="stampHeading">给制品盖戳</h2><button data-close data-icon="close" aria-label="关闭盖戳"></button></div>
+ <p id="stampItem"></p><p id="stampBooth" class="muted"></p>
+ <div class="stampOptions">
+  <button data-mark="bought"><span class="seal bought">买到了</span></button>
+  <button data-mark="soldout"><span class="seal soldout">缺货</span></button>
+ </div>
+ <div class="stampOptions moreMarks">
+  <button data-mark="pickup">已买待取</button><button data-mark="free">无料待领</button><button data-mark="received">已领取</button>
+ </div>
+ <button id="clearStamp" data-mark="">撤销盖戳</button>
+ <p class="muted">待取、待领会保留在待办中，完成或缺货后移到底部。</p>
+</dialog>
+<dialog id="editBox" aria-label="购买计划">
+ <div class="bar"><h2>购买计划</h2><button data-close data-icon="close" aria-label="关闭计划"></button></div>
+ <h3 id="planTitle"></h3>
+ <form id="planForm">
+ <label><input id="rush" type="checkbox">指定为首摊</label>
+ <div><label>单价（元）<input id="unit" type="number" inputmode="decimal" min="0" max="999999" step="0.01"></label>
+ <label>数量<input id="qty" type="number" min="1" max="999" inputmode="numeric"></label>
+ <label>实付（元）<input id="paid" type="number" inputmode="decimal" min="0" max="999999" step="0.01"></label></div>
+ <label>开摊时间<input id="opens" type="time"></label>
+ <label>限购与备注<input id="memo" maxlength="100" placeholder="如每人限购 2 件，下午取货"></label>
+ <p class="muted">均可选填。实付在「已买待取」或「买到了」时计入一次。协作模式下全组可见。</p>
+ <button class="primary" type="submit">保存计划</button></form>
+</dialog>
+<dialog id="summaryBox" aria-label="结果统计">
+<div class="bar"><h2>结果统计</h2><button data-close data-icon="close" aria-label="关闭统计"></button></div>
+<p class="muted" id="scope"></p>
+<div class="splitTabs"><button id="ipTab">按原作 IP</button><button id="kindTab">按类型</button></div>
+<input id="statsQ" type="search" placeholder="查找原作 IP" aria-label="在统计中查找 IP">
+<div id="distribution"></div>
+</dialog>
+<dialog id="fileBox" aria-label="清单与备份">
+<div class="bar"><h2>清单与备份</h2><button data-close data-icon="close" aria-label="关闭清单与备份"></button></div>
+<p class="muted">出发前保存 Excel 文件，现场可以离线查看。两张工作表包含完整心愿单和逛摊路线，包括已逛摊位。</p>
+<button class="primary" id="xlsxBtn">导出 Excel 表格</button>
+<h3>换设备使用</h3>
+<p class="muted">导出 JSON 备份，在另一台设备上导入，可恢复心愿单、星级、盖戳、路线顺序和已逛进度。</p>
+<div class="actions"><button class="outline" id="backupBtn">导出备份</button><button class="pink" id="importBtn">导入备份</button></div>
+<input id="backupFile" hidden type="file" accept=".json,application/json">
+<p role="status" id="fileStatus"></p><button id="mergeBtn" hidden class="primary">确认合并</button>
+</dialog>
+<dialog id="prefs">
+<div class="bar"><h2>IP 偏好</h2><button data-icon="close" aria-label="关闭" data-close></button></div>
+<div id="modes"></div><input id="themeQ" type="search" placeholder="搜索原作 IP，如 罗小黑" aria-label="搜索原作 IP">
+<p class="muted">件数按全目录匹配，含别名和联合作品。多选会去重，其他筛选和屏蔽会缩小结果。</p>
+<div class="subbar"><label><input type="checkbox" id="selectedOnly">只看已选</label><button id="clearMode">清空当前列表</button></div>
+<div id="themes"></div>
+<div class="savebar"><button id="saveOnly">仅保存</button><button class="primary" id="save">保存并应用</button></div>
+</dialog>
+<dialog id="detail"></dialog>
+<dialog id="viewer" aria-label="制品大图">
+ <div class="bar"><span id="imageCount"></span><div class="actions"><button id="fitPic">适应屏幕</button><button data-close aria-label="关闭大图">关闭</button></div></div>
+ <div id="imageStage"></div>
+ <div class="imageTools">
+  <button id="previousPic">上一张</button>
+  <div class="scaleTools">
+   <button id="smallerPic" aria-label="缩小">−</button>
+   <input type="range" id="scalePic" min="25" max="800" step="1" value="100" aria-label="图片缩放比例">
+   <button id="largerPic" aria-label="放大">+</button>
+   <span id="scaleValue">100%</span>
+  </div>
+  <button id="nextPic">下一张</button>
+ </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

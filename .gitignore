@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+*.log
+dist/
+.openai/
+*.sqlite*
+*.tar
+*.xlsx
+*.local.json
+wrangler.production.jsonc
+.DS_Store

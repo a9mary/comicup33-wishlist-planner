@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 165">
+<g stroke="#5a414d" stroke-linecap="round" stroke-width="2.7" stroke-linejoin="round">
+<g transform="translate(28 67) rotate(-16)">
+<path d="M5 0H145Q153 0 153 8V27a11 11 0 0 0 0 22v20q0 7-7 7H5Q0 76 0 69V49a11 11 0 0 0 0-22V7Q0 0 5 0Z" fill="#ffb6cb"/>
+<rect x="17" y="9" width="92" height="58" rx="6" fill="#fff9f6" stroke-width="2"/>
+<path d="M117 2V74" stroke-dasharray="4 6" stroke-width="2"/>
+<path d="M128 19h12m-12 6h8m-8 5h8m-8 8h8m-8 5h8m-8 8h8m-8 6h12" fill="none"/>
+<text x="63" y="48" font-size="30" font-style="italic" font-weight="1000" font-family="Arial,sans-serif" stroke-width="1" text-anchor="middle" fill="#533d49">CP33</text>
+<path d="M27 54h69M27 23h69" stroke="#ff9bb8" stroke-width="2" stroke-dasharray="3 4"/>
+</g>
+<path d="M195 85q3 17 17 19-14 2-17 19-3-17-17-19 14-2 17-19ZM42 24q2 10 11 11-10 3-11 12-2-10-11-12 9-2 11-11Z" fill="#ffdf8b"/>
+<path d="M215 44c-8-19-29-1-5 19 30-9 21-30 5-19Z" fill="#ffaac0"/>
+<path d="M130 128l3 12m10-18 9 11M12 55l9 5M84 14l5 11m11-14-3 11" stroke="#ee90aa" stroke-width="4"/></g></svg>
