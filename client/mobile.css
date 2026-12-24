@@ -1,0 +1,107 @@
+/* Keep the search, IP controls and results on the first phone screen. */
+@media (max-width: 760px) {
+ .head{height:48px}
+ .brand img{height:30px;width:30px}
+ nav .pink{min-height:32px;padding:0 9px;border-radius:9px}
+ .scene{min-height:0;padding:9px 0 7px}
+ form{padding:3px 4px 3px 10px;border-radius:11px;gap:5px}
+ form input[type=search]{font-size:.875rem;padding:4px 0;line-height:1.4}
+ form button.primary{min-height:32px;min-width:53px;font-size:.86rem;border-radius:8px;padding:0 10px}
+ #cats{margin:6px 0 0;gap:0}
+ #cats button{font-size:.82rem;padding:6px 0;gap:4px;flex:1;flex-direction:row;border-radius:9px}
+ #cats svg{font-size:.8rem}
+ .ipPanel{margin-top:9px;border-radius:11px;padding:6px}
+ .ipRow{gap:5px;flex-wrap:nowrap}
+ #ipHint{display:none}
+ #pref{flex:0 0 auto;gap:5px;font-size:.86rem;min-height:34px;padding:5px 10px;border-radius:8px}
+ #pref svg{width:1rem;height:1rem}
+ .ipToggles{gap:0;width:auto;flex:1}
+ .ipToggles label,.ipToggles label:first-child,.ipToggles label+label{font-size:.8rem;gap:4px;min-height:32px;padding:0 1px;border:0}
+ .ipToggles b{padding:0 3px;min-width:15px;font-size:.75rem}
+ .ipToggles b:empty{display:none}
+ .ipToggles input[role=switch],.filters input[role=switch]{width:28px;height:17px}
+ .ipToggles input[role=switch]:after,.filters input[role=switch]:after{width:11px;height:11px}
+ .ipToggles input[role=switch]:checked:after,.filters input[role=switch]:checked:after{transform:translateX(11px)}
+ #ipTags{margin-top:5px;padding-top:5px;flex-wrap:nowrap;overflow-x:auto;gap:12px}
+ .ipGroup{font-size:.76rem;gap:4px;flex-shrink:0}
+ .ipGroup span{padding:3px 5px}
+ .filters{padding:8px 0;gap:7px;flex-wrap:nowrap}
+ .filters .selectors{gap:6px;flex:1;min-width:0;max-width:325px;width:auto}
+ .selectors .select{min-width:0;font-size:.8rem;border-radius:8px;flex:1}
+ .selectors select{padding:6px 19px 6px 7px;min-height:32px}
+ .selectors .select span{display:none}
+ .selectors .select:after{width:5px;height:5px;right:9px}
+ .filters .switches{width:auto;font-size:.79rem;gap:11px;white-space:nowrap}
+ .filters .switches label{gap:4px;min-height:32px}
+ #reset{padding:0 2px;min-height:32px;border:0;font-size:.79rem;gap:3px}
+ .results{padding:6px 0 7px;gap:6px}
+ .results h1{font-size:1.02rem}
+ #total,.sort{font-size:.79rem}
+ .grid{gap:10px 8px}
+ .cover{aspect-ratio:4/5;background:#fff}
+ .cover>img{object-fit:contain}
+ .moreInfo{top:calc(125cqw - 30px)}
+ .card{border-radius:10px}
+ .info{padding:7px 8px;gap:4px}
+ .title{font-size:.875rem;line-height:1.36;min-height:2.72em}
+ .saver{width:31px;height:31px;font-size:.94rem;top:6px;right:6px}
+ .hot{padding:2px 7px;font-size:.75rem;gap:4px}
+ .type{padding:2px 5px;margin-right:6px}
+ .state{margin-top:1px;padding-top:5px;column-gap:2px;row-gap:0;margin-inline:-2px}
+ .by,.booth,.tags,.meta,.type,.state,.state a{font-size:.75rem}
+ .state a{min-height:23px}
+ footer{padding:22px 8px}
+ #prefs[open]{gap:10px;padding:14px}
+ #prefs h2,#detail h2,#mine h1{font-size:1.05rem}
+ #prefs .muted,#prefs .subbar,#prefs .subbar button{font-size:.81rem}
+ #themes button{padding:8px;font-size:.875rem}
+ #themeQ{padding:7px 11px}
+ #mine{padding-top:13px}
+ #mine .bar{margin-bottom:14px}
+ #mine .muted{font-size:.81rem}
+ .group{margin:11px 0;border-radius:12px}
+ #mine h2,.wbody button.name{font-size:.91rem}
+ .group>.row{padding:7px 10px}
+ .witem{padding:9px 10px;gap:6px 9px}
+ .witem img{width:60px;height:80px}
+ .recommend,.stars,.witem a{font-size:.8rem}
+ .wbody .tags{margin:2px 0}
+ #detail>.bar{padding:8px 0 6px}
+ .full{margin-top:10px;gap:7px}
+ .full img{max-height:29dvh}
+ .full p{font-size:.86rem;margin:5px 0}
+ .full .actions{margin-top:12px}
+ .full h3,#extra h3,#extra summary{font-size:1rem}
+ #extra h3,#extra summary{margin:12px 0 8px}
+ #extra{margin-top:14px}
+ #extra dl{gap:8px}
+ #extra dt,#extra dd,.intro{font-size:.875rem}
+}
+@media (min-width:510px) and (max-width:760px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pref{padding:6px 16px}
+ .ipToggles{flex:0 1 320px}
+ .selectors .select span{display:block}
+ .selectors select{padding-left:32px}
+}
+@media (max-width:465px){
+ #cats svg,#reset svg{display:none}
+ .ipToggles b{display:none}
+ #ipTags .ipGroup small{font-size:.75rem}
+}
+@media (max-width:370px){
+ #pref{padding:4px 7px;font-size:.82rem}
+ #pref svg{display:none}
+ .filters .switches{gap:6px}
+ .filters,.filters .selectors{gap:4px}
+ .filters .switches,#reset,.selectors .select,.ipToggles label,.ipToggles label+label,.ipToggles label:first-child{font-size:.76rem}
+ .selectors select{padding-left:4px;padding-right:15px}
+ .selectors .select:after{right:7px}
+ .info{padding:6px}
+}
+@media(max-width:340px){
+ .filters .switches label{gap:2px}
+ .filters .switches{gap:3px}
+ .filters .switches #reset{padding-inline:0}
+ .selectors .select:after{right:5px}
+}

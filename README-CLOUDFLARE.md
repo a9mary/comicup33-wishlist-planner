@@ -1,0 +1,34 @@
+# 部署到自己的 Cloudflare 账号
+
+先按 [README](README.md) 完成本地预览。需要 Node.js 22+ 和一个可使用 Workers 与 D1 的 Cloudflare 账号。
+
+## 首次部署
+
+1. 在项目根目录运行以下命令，确认登录的是目标账号。如果已存在同名库，先核对用途，避免对其他应用的数据库执行迁移。
+
+```sh
+npx wrangler login
+npx wrangler whoami
+npx wrangler d1 create cp33-db
+```
+
+2. 复制 `wrangler.jsonc` 为 `wrangler.production.jsonc`，仅在副本里把全零的 `database_id` 改成上一步返回的 ID。将 `name` 改成自己账号内未使用的 Worker 名。保留绑定名 `DB` 和 `ASSETS`。如果更改了数据库名，同时更新 `package.json` 中的远端迁移命令。
+
+3. 确认要公开的制品数据和部署账号。以下最后两条命令会修改远端数据库结构并发布网站。已有数据时请先备份。
+
+```sh
+npm run build
+npm run check
+npm run db:migrate:remote
+npm run deploy
+```
+
+4. 打开 Wrangler 返回的网址，检查搜索、加入心愿单、路线和协作。Windows 下也可在准备好生产配置后使用 `02-deploy-cloudflare.bat` 构建、迁移和发布。
+
+## 日常维护
+
+- 修改代码或数据后重新构建、检查和预览。后续部署沿用同一数据库，无需重复创建。
+- 本地端口被占用时可运行 `npm run dev -- --port 8899`，另开终端使用 `node test-team.cjs 8899` 测试。
+- 本地使用 `wrangler.jsonc` 中的占位 ID。远程脚本只读 `wrangler.production.jsonc`。勿提交生产配置、API 令牌、协作码、数据库或私有输入。
+- `dist/client/` 是公开资源目录。线上数据与本地模拟库独立。同步代码不会复制协作房间。
+- 两份 SQL 迁移创建 `shared_lists`、`room_presence` 和 `daily_totals`。普通运行和部署不需要重新生成迁移。

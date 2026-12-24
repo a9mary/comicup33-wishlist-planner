@@ -1,0 +1,65 @@
+{
+  "count": 6,
+  "list": [
+    {
+      "id": 10001,
+      "intro": "月光邮局 · 漫画 Vol.1，用于演示详情与心愿单。",
+      "spec": {
+        "规格": "A5"
+      },
+      "images": [],
+      "joined": [],
+      "joinedCount": 0
+    },
+    {
+      "id": 10002,
+      "intro": "沿海列车 · 图集 Vol.1，用于演示详情与心愿单。",
+      "spec": {
+        "交换": "无料交换"
+      },
+      "images": [],
+      "joined": [],
+      "joinedCount": 0
+    },
+    {
+      "id": 10003,
+      "intro": "薄荷星球 · 小说 Vol.1，用于演示详情与心愿单。",
+      "spec": {
+        "规格": "A5"
+      },
+      "images": [],
+      "joined": [],
+      "joinedCount": 0
+    },
+    {
+      "id": 10004,
+      "intro": "春日档案 · 图文志 Vol.1，用于演示详情与心愿单。",
+      "spec": {
+        "交换": "无料交换"
+      },
+      "images": [],
+      "joined": [],
+      "joinedCount": 0
+    },
+    {
+      "id": 10005,
+      "intro": "云端散步 · 卡片 Vol.1，用于演示详情与心愿单。",
+      "spec": {
+        "规格": "A5"
+      },
+      "images": [],
+      "joined": [],
+      "joinedCount": 0
+    },
+    {
+      "id": 10006,
+      "intro": "灯塔日记 · 徽章 Vol.1，用于演示详情与心愿单。",
+      "spec": {
+        "交换": "无料交换"
+      },
+      "images": [],
+      "joined": [],
+      "joinedCount": 0
+    }
+  ]
+}
