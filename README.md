@@ -6,7 +6,7 @@
 
 ## CP33 完整数据包
 
-仓库代码默认附带 36 条虚构示例制品和示例地图。需要使用完整版时，请到 [Releases](https://github.com/a9mary/cp33/releases/tag/v14.0.0) 下载 `CP33-Full-Data-v14.zip`。
+仓库代码默认附带 36 条虚构示例制品和示例地图。需要使用完整版时，请到 [Releases](https://github.com/a9mary/comicup33-wishlist-planner/releases/tag/v14.0.0) 下载 `CP33-Full-Data-v14.zip`。
 
 数据包包含 116803 条制品基础数据、12468 条扩展详情，以及真实场馆分区、街道、企业摊位和设施配置。把 ZIP 的全部内容解压到仓库根目录，也就是与 `package.json` 同级，解压时覆盖 `client/venue.js`，再按下方“在本机运行”的步骤构建和启动。构建成功时应显示制品 116803 条、扩展详情 12468 条。
 
@@ -22,7 +22,7 @@
 安装 Node.js 22 或更新版本及 npm。旧版历史包含大文件，首次下载建议浅克隆。
 
 ```sh
-git clone --depth 1 https://github.com/a9mary/cp33.git
+git clone --depth 1 https://github.com/a9mary/comicup33-wishlist-planner.git
 cd cp33
 npm ci
 npm run build
@@ -53,7 +53,7 @@ Windows 用户执行一次 `npm ci` 后，可以双击 `01-local-preview.bat`。
 
 ## 开发与许可
 
-前端源文件位于 `client/`，后端入口位于 `worker/index.js`。数据库迁移见 `drizzle/`。修改源文件后重新构建。欢迎通过 [Issues](https://github.com/a9mary/cp33/issues) 报告问题，或从功能分支提交 Pull Request。
+前端源文件位于 `client/`，后端入口位于 `worker/index.js`。数据库迁移见 `drizzle/`。修改源文件后重新构建。欢迎通过 [Issues](https://github.com/a9mary/comicup33-wishlist-planner/issues) 报告问题，或从功能分支提交 Pull Request。
 
 项目原创代码按 [MIT 许可证](LICENSE) 发布。内置二维码库保留[原作者声明](THIRD_PARTY_NOTICES.md)。第三方图片、作品、商标和展会资料不属于项目的 MIT 授权范围。
 
