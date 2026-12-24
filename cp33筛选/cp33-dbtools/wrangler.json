@@ -1,0 +1,1 @@
+{"name":"cp33-collab-local","compatibility_date":"2026-05-15","main":"../cp33/dist/server/index.js","assets":{"directory":"../cp33/dist/client","binding":"ASSETS"},"d1_databases":[{"binding":"DB","database_name":"site-creator-d1","database_id":"00000000-0000-4000-8000-000000000000"}]}
