@@ -8,7 +8,11 @@
 
 | ① 制品筛选 | ② 心愿单 | ③ 逛摊路线 |
 | :---: | :---: | :---: |
-| [![搜索 MyGO 并筛选图本，点爱心收藏](docs/mobile/filter.png)](docs/mobile/filter.png) | [![在心愿单给制品打星，点「规划路线」](docs/mobile/wishlist.png)](docs/mobile/wishlist.png) | [![逛摊路线：同摊合并，勾选已逛](docs/mobile/booth-route.png)](docs/mobile/booth-route.png) |
+| [![搜索 MyGO 并筛选图本，点爱心收藏][screen-filter]](docs/mobile/filter.png) | [![在心愿单给制品打星，点「规划路线」][screen-wishlist]](docs/mobile/wishlist.png) | [![逛摊路线：同摊合并，勾选已逛][screen-booth-route]](docs/mobile/booth-route.png) |
+
+[screen-filter]: https://cdn.jsdelivr.net/gh/a9mary/comicup33-wishlist-planner@86b4bab1505cb9985db8f237fccd55b6ab8c3b2b/docs/mobile/filter.png
+[screen-wishlist]: https://cdn.jsdelivr.net/gh/a9mary/comicup33-wishlist-planner@86b4bab1505cb9985db8f237fccd55b6ab8c3b2b/docs/mobile/wishlist.png
+[screen-booth-route]: https://cdn.jsdelivr.net/gh/a9mary/comicup33-wishlist-planner@86b4bab1505cb9985db8f237fccd55b6ab8c3b2b/docs/mobile/booth-route.png
 
 1. **搜制品**　搜「MyGO」找本子和吧唧，也能搜作者、社团或摊位号。
 2. **加心愿单**　点爱心收藏，越想要就打越多星。点「计划」可记价格、数量和开摊时间。
