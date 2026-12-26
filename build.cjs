@@ -10,7 +10,7 @@ const output=path.join(__dirname,'dist','client','data');
 for(const dir of [output,path.join(output,'details')]){
  if(!fs.existsSync(dir))continue;
  for(const name of fs.readdirSync(dir)){
-  if(/^(?:(?:part-)?\d+\.(?:json|bin)|(?:cards|current|ip)\.bin|(?:start|index)\.js|themes\.json)$/.test(name))
+  if(/^(?:(?:part-)?\d+\.(?:json|bin)|(?:cards|current|ip|search)\.bin|(?:start|index)\.js|themes\.json)$/.test(name))
    fs.unlinkSync(path.join(dir,name));
  }
 }

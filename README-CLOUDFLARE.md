@@ -31,4 +31,5 @@ npm run deploy
 - 本地端口被占用时可运行 `npm run dev -- --port 8899`，另开终端使用 `node test-team.cjs 8899` 测试。
 - 本地使用 `wrangler.jsonc` 中的占位 ID。远程脚本只读 `wrangler.production.jsonc`。勿提交生产配置、API 令牌、协作码、数据库或私有输入。
 - `dist/client/` 是公开资源目录。线上数据与本地模拟库独立。同步代码不会复制协作房间。
-- 两份 SQL 迁移创建 `shared_lists`、`room_presence` 和 `daily_totals`。普通运行和部署不需要重新生成迁移。
+- 原有两份迁移创建协作和统计表。第三份迁移 `0002_personal_archives.sql` 新增个人云存档、历史版本和失败计数表。升级已有站点时，保留原域名和数据库绑定，备份后执行待应用的迁移，再发布新版。无需重新建库。
+- 可选统计后台位于 `/admin/`。统计接口默认关闭。如需启用，用 `npx wrangler secret put ADMIN_KEY --config wrangler.production.jsonc` 设置至少 32 个字符的随机管理密钥。仅在本地查看统计可在本地迁移后运行 `node admin-local.cjs`，按终端提示访问。

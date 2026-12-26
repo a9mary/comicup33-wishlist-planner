@@ -1,4 +1,4 @@
-// Data and HTML are served from dist/client. Neither API returns site metrics.
+// Public catalog APIs never return site metrics.
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>alphabet[b&31]).join('');
 async function digest(value){
@@ -101,9 +101,43 @@ async function collaborate(req,db){
  const online=await onlineCount(db,room,input.client,now).catch(()=>undefined);
  return json({online,revision:record.revision,...(record.contents?{state:JSON.parse(record.contents)}:{})},action==='write'?409:200)
 }
+// The administrator only receives the counters already collected by tallyUsage.
+// ADMIN_KEY must be supplied at runtime, never in the bundle or the URL.
+async function adminUsage(req,env){
+ const url=new URL(req.url);
+ const local=['127.0.0.1','localhost','[::1]'].includes(url.hostname);
+ if(!local&&url.protocol!=='https:')return json({error:'https'},403);
+ if(req.method!=='GET')return json({error:'method'},405);
+ if(req.headers.get('sec-fetch-site')==='cross-site')return json({error:'origin'},403);
+ const secret=env.ADMIN_KEY;
+ if(typeof secret!=='string'||secret.length<32)return json({error:'disabled'},503);
+ const auth=req.headers.get('authorization')||'';
+ if(!auth.startsWith('Bearer ')||auth.length>519)return json({error:'unauthorized'},401);
+ const encode=new TextEncoder();
+ const hash=value=>crypto.subtle.digest('SHA-256',encode.encode(value));
+ const [given,expected]=await Promise.all([hash(auth.slice(7)),hash(secret)]);
+ if(!crypto.subtle.timingSafeEqual(given,expected))return json({error:'unauthorized'},401);
+ const now=Date.now(),today=new Date(now+28800000).toISOString().slice(0,10);
+ const {results}=await env.DB.prepare(`SELECT day,opens,browsers,new_browsers,small_screens,
+  wishlist_opens,route_opens,map_opens FROM daily_totals WHERE day<=? ORDER BY day`).bind(today).all();
+ const archives=await archiveUsage(env.DB,today).catch(()=>null);
+ return json({now,today,rows:results,archives,local,sample:local&&env.ADMIN_SAMPLE==='1'})
+}
 export default {
- async fetch(req,env){
+ async fetch(req,env,ctx){
   const path=new URL(req.url).pathname;
+  if(path==='/api/archive'){
+   try{return await personalArchive(req,env.DB)}
+   catch{return json({error:'unavailable'},503)}
+  }
+  if(path==='/api/admin/usage'){
+   try{return await adminUsage(req,env)}
+   catch{return json({error:'unavailable'},503)}
+  }
+  if(path==='/api/search'){
+   try{return await searchCatalog(req,env,ctx)}
+   catch{return json({error:'unavailable'},503)}
+  }
   if(path==='/api/count'){
    try{return await tallyUsage(req,env.DB)}catch{return json({error:'unavailable'},503)}
   }

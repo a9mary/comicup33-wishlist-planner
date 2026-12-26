@@ -43,7 +43,9 @@ write('data/current.bin',current);
 const compressed=z.gzipSync(index,{level:9});
 write('data/ip.bin',compressed);
 const common=boot+'\n'+read('shared.js')+';\n'+read('aliases.js')+';\n';
-const worker=common+'const rankRows='+JSON.stringify(rankRows)+';const rankTypes='+JSON.stringify(types)+';const rankUrl="data/ip.bin?v='+hash(compressed)+'";\n'+read('worker.js')+'\n';
+const workerSource=fs.readFileSync(path.join(__dirname,'worker/search.js'),'utf8');
+const search=require('./search-index.cjs')({dist,read,hash,meta,names,types,rankRows,index,workerSource});
+const worker=common+'const searchVersion='+JSON.stringify(search.version)+';const rankRows='+JSON.stringify(rankRows)+';const rankTypes='+JSON.stringify(types)+';const rankUrl="data/ip.bin?v='+hash(compressed)+'";\n'+read('worker.js')+'\n';
 write('filter.js',worker);
 // Group consecutive runs of identical counts. Never treat a name as script text.
 const grouped=[];
@@ -53,17 +55,18 @@ for(const [name,n] of names){
 }
 const compact='const themeRows='+JSON.stringify(grouped)+'.flatMap(([count,...names])=>names.map(s=>[s,count]));\n';
 // A cached HTML shell may reference the latest script on the first visit after a release.
-const refresh=`if(!document.getElementById('removeBox')||!document.getElementById('teamBox')){
+const refresh=`if(!document.getElementById('removeBox')||!document.getElementById('teamBox')||!document.getElementById('quickRating')||!document.getElementById('cloudBox')){
  const fresh=new URL(location.href);
- if(!fresh.searchParams.has('ui')){fresh.searchParams.set('ui','14');location.replace(fresh.href)}
+ if(fresh.searchParams.get('ui')!=='16'){fresh.searchParams.set('ui','16');location.replace(fresh.href)}
  else document.body.textContent='页面版本已更新，请刷新后重试。'
 }else{`;
-const main=refresh+'\n'+common+compact+'const freeIds=new Set('+JSON.stringify(freeIds)+');const currentUrl="data/current.bin?v='+hash(current)+'";\n'+'const typeCounts='+JSON.stringify(typeCounts)+';const filterScript="filter.js?v='+hash(worker)+'";\n'+read('data/details/index.js')+'\n'+['field.js','venue.js','app.js','trip.js','details.js','tools.js','workbook.js','team.js'].map(f=>read(f)).join('\n;\n')+'\n}\n';
+const main=refresh+'\n'+common+compact+'const freeIds=new Set('+JSON.stringify(freeIds)+');const currentUrl="data/current.bin?v='+hash(current)+'";\n'+'const typeCounts='+JSON.stringify(typeCounts)+';const filterScript="filter.js?v='+hash(worker)+'";\n'+read('data/details/index.js')+'\n'+['field.js','venue.js','app.js','wishes.js','trip.js','details.js','tools.js','workbook.js','cloud.js','team.js'].map(f=>read(f)).join('\n;\n')+'\n}\n';
 write('catalog.js',main);
 const html=read('index.html').replace('本页使用虚构示例数据 · 仅供体验',meta.demo?'本页使用虚构示例数据 · 仅供体验':'制品信息以摊主为准').replace(/<script src="(?:data\/start|catalog)\.js[^"]*" defer><\/script>.*$/m,'<script src="catalog.js?v='+hash(main)+'" defer></script>');
 assert(html.includes('catalog.js?v='+hash(main)));
 write('index.html',html+'\n');
 const out=path.join(__dirname,'dist');
 fs.mkdirSync(path.join(out,'server'),{recursive:true});
-fs.writeFileSync(path.join(out,'server/index.js'),'const home='+JSON.stringify(html)+';\n'+fs.readFileSync(path.join(__dirname,'worker/index.js'),'utf8'));
+const serverSearch=['const searchConfig='+JSON.stringify(search),read('shared.js'),read('aliases.js'),workerSource,fs.readFileSync(path.join(__dirname,'worker/archive.js'),'utf8')].join(';\n');
+fs.writeFileSync(path.join(out,'server/index.js'),'const home='+JSON.stringify(html)+';\n'+serverSearch+';\n'+fs.readFileSync(path.join(__dirname,'worker/index.js'),'utf8'));
 console.log({themes:names.length,mainBytes:Buffer.byteLength(main),gzipMain:z.gzipSync(main).length,ipIndex:compressed.length});

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="mobile.css" media="(max-width:760px)">
 <link rel="stylesheet" href="tools.css?v=12">
 <link rel="stylesheet" href="team.css?v=11">
-<link rel="stylesheet" href="field.css?v=14">
+<link rel="stylesheet" href="field.css?v=16">
 <script src="catalog.js" defer></script>
 </head>
 <body>
@@ -20,6 +20,7 @@
 <nav><button id="mapOpen" data-icon="pin" aria-haspopup="dialog">地图</button><button id="coop" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5q6 3 0 6m2 3q4 1 4 6"/></svg>协作</button><button id="wish" class="pink"></button></nav>
 </div></header>
 <div id="teamStrip" hidden><div class="wrap"><button id="teamInfo">协作中</button><span role="status" id="teamStatus"></span><button id="teamRetry">刷新</button></div></div>
+<p id="storageWarning" role="alert" hidden></p>
 <div id="catalog">
 <section class="hero">
 <div class="scene wrap">
@@ -60,13 +61,18 @@
 <div id="pages"></div>
 </main></div>
 <main class="wrap" id="mine" hidden></main>
+<dialog id="cloudBox" aria-labelledby="cloudTitle">
+ <div class="bar"><h2 id="cloudTitle">个人云存档</h2><button data-close data-icon="close" aria-label="关闭云存档"></button></div>
+ <div id="cloudBody"></div>
+ <p id="cloudMsg" role="status"></p>
+</dialog>
 <footer><button id="feedback">Bug 反馈 / 建议</button>© mary-go-round<span>·</span> 场馆及摊位仅作示意
  <details id="privacy"><summary>匿名访问统计</summary>按日汇总页面打开、浏览器估计数、小屏打开及清单、路线和地图的使用次数。统计不上传访客标识、搜索词或清单。协作时按最近 90 秒活跃窗口估算在线数。<label><input type="checkbox" id="optOut">不计入匿名统计</label></details></footer>
 <dialog id="feedbackBox" aria-label="Bug 反馈与建议">
  <div class="bar"><h2>反馈与建议</h2><button data-close data-icon="close" aria-label="关闭反馈"></button></div>
  <p>欢迎到 GitHub 提交建议。请遮住协作码和私人清单。</p>
  <div id="profileQR"></div>
- <a class="primary" href="https://github.com/a9mary/cp33/issues" target="_blank" rel="noopener noreferrer">打开 GitHub Issues</a>
+ <a class="primary" href="https://github.com/a9mary/comicup33-wishlist-planner/issues" target="_blank" rel="noopener noreferrer">打开 GitHub Issues</a>
 </dialog>
 <dialog id="venue" aria-label="场馆地图">
  <div class="mapHead"><div class="bar"><h2>场馆地图</h2><button data-close data-icon="close" aria-label="关闭地图"></button></div>
@@ -130,6 +136,7 @@
 <dialog id="editBox" aria-label="购买计划">
  <div class="bar"><h2>购买计划</h2><button data-close data-icon="close" aria-label="关闭计划"></button></div>
  <h3 id="planTitle"></h3>
+ <div id="strategyInfo"></div>
  <form id="planForm">
  <label><input id="rush" type="checkbox">指定为首摊</label>
  <div><label>单价（元）<input id="unit" type="number" inputmode="decimal" min="0" max="999999" step="0.01"></label>
@@ -180,5 +187,6 @@
   <button id="nextPic">下一张</button>
  </div>
 </dialog>
+<aside id="quickRating" aria-label="快捷评分" aria-live="polite" hidden></aside>
 <div id="toast" role="status" hidden></div>
 </body></html>

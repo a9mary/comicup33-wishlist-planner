@@ -1,5 +1,8 @@
 # Third-party notices
 
+[jsQR 1.4.0](client/vendor/jsQR-1.4.0.js) decodes personal archive QR cards
+in the browser. It is distributed under the [Apache License 2.0](client/vendor/jsQR-LICENSE.txt).
+
 [client/qr.js](client/qr.js) is the unmodified ES module from
 [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator).
 The original copyright and trademark notices are retained in the file.

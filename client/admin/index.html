@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <meta name="robots" content="noindex,nofollow">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>访问统计 · CP33 管理后台</title>
+ <link rel="icon" href="/logo.svg">
+ <link rel="stylesheet" href="/admin/dashboard.css">
+ <script defer src="/admin/dashboard.js"></script>
+</head>
+<body>
+ <header><div class="wrap row"><div class="brand"><img src="/logo.svg" alt="" width="34" height="34"><b>CP33</b>管理后台</div>
+ <button id="logout" hidden>退出登录</button></div></header>
+ <main class="wrap">
+  <form id="login" class="panel">
+   <img src="/logo.svg" alt="" width="64" height="64">
+   <h1>查看访问统计</h1><p>仅限管理员访问</p>
+   <label for="secret">管理密钥</label>
+   <input id="secret" type="password" required maxlength="512" autocomplete="off" spellcheck="false" placeholder="输入管理密钥">
+   <p id="message" role="alert"></p>
+   <button id="enter" class="primary">登录后台</button>
+   <small>密钥仅在本页内存中使用，闲置 15 分钟后自动退出。</small>
+  </form>
+  <div id="dashboard" hidden>
+   <div id="environment" hidden></div>
+   <div class="row title"><div><h1>访问概览</h1><small id="updated"></small></div>
+    <button id="refresh"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8.6 8.6 0 1 0-.5 6M20 4v6h-6"/></svg>刷新</button>
+   </div>
+   <p id="error" role="alert"></p>
+   <section id="summary" aria-label="累计与今日数据"></section>
+   <p class="note">访客按浏览器本地记录估算。同一浏览器一天内多次打开只计一位日访客，打开次数则包含刷新。</p>
+   <section class="range row"><h2>使用趋势</h2>
+    <nav aria-label="统计范围" id="ranges">
+     <button data-days="7" aria-pressed="true">近 7 天</button><button data-days="30" aria-pressed="false">近 30 天</button>
+     <button data-days="90" aria-pressed="false">近 90 天</button><button data-days="0" aria-pressed="false">全部</button>
+    </nav>
+   </section>
+   <div class="grid">
+    <section class="panel chart">
+     <div class="row"><h3>每日访问</h3>
+      <select id="metric" aria-label="趋势指标"><option value="browsers">日访客估算</option><option value="new_browsers">新增访客估算</option><option value="opens">打开次数</option></select>
+     </div>
+     <p id="chartInfo"></p>
+     <div id="plot" tabindex="0" role="slider" aria-label="按左右键查看每日数据"></div>
+     <div id="point" aria-live="polite"></div>
+    </section>
+    <section class="panel features"><h3>功能使用</h3><small id="period"></small>
+     <div id="actions"></div>
+     <div class="row ratio"><div><b>小屏打开占比</b><small id="smallNumbers"></small></div><strong id="share"></strong></div>
+    </section>
+   </div>
+   <section class="panel details" id="archives" hidden>
+    <h3>个人云存档</h3>
+    <div id="archiveStats"></div>
+    <small>按当前保留的存档统计。今日活跃包括读取或保存。失败数统计服务端记录的写入失败及版本冲突，离线期间未送达的请求不计入。</small>
+   </section>
+   <section class="panel details">
+    <div class="row"><h3>每日明细</h3><button id="csv">导出 CSV</button></div>
+    <div class="scroll"><table><thead><tr><th>日期</th><th>访客估算</th><th>新增估算</th><th>打开次数</th><th>小屏打开</th><th>心愿单</th><th>路线</th><th>地图</th></tr></thead>
+     <tbody id="daily"></tbody></table></div>
+    <div class="row foot"><small id="pagination"></small><div><button id="prev">上一页</button> <button id="next">下一页</button></div></div>
+   </section>
+   <details class="panel help">
+    <summary>这些数字怎么算？</summary>
+    <p>按北京时间 0 点分日。累计访客估算取统计开始以来的新增浏览器数之和，同一个浏览器再次访问不会再次累计。不能把每天的访客数相加当作总人数。</p>
+    <p>更换设备、浏览器或清除本地记录可能重复计算。多人共用浏览器、隐私设置、离线或上报失败可能导致少计。没有收到统计记录的日期显示为「—」。</p>
+    <p>小屏指页面打开时窗口宽度不超过 760 像素。功能次数按打开计，同一访客可以打开多次。这里只读取匿名日汇总，不展示搜索内容、个人清单或协作码。</p>
+   </details>
+  </div>
+ </main>
+</body>
+</html>
