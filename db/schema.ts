@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, index, primaryKey } from 'drizzle-orm/sqlite-core';
 
 export const lists = sqliteTable('shared_lists', {
   room: text('room').primaryKey(),
@@ -25,3 +25,26 @@ export const presence = sqliteTable('room_presence', {
   room: text('room').notNull(),
   expiry: integer('expiry').notNull()
 }, t => [index('presence_expiry').on(t.expiry), index('presence_room').on(t.room)]);
+
+export const archives = sqliteTable('personal_archives', {
+  token: text('token').primaryKey(),
+  revision: integer('revision').notNull(),
+  contents: text('contents').notNull(),
+  items: integer('items').notNull(),
+  created: text('created').notNull(),
+  active: text('active').notNull(),
+  saved: integer('saved').notNull()
+});
+export const snapshots = sqliteTable('archive_history', {
+  token: text('token').notNull(),
+  revision: integer('revision').notNull(),
+  contents: text('contents').notNull(),
+  items: integer('items').notNull(),
+  day: text('day').notNull(),
+  saved: integer('saved').notNull(),
+  major: integer('major').notNull()
+}, t=>[primaryKey({columns:[t.token,t.revision]})]);
+export const archiveErrors = sqliteTable('archive_errors', {
+  day: text('day').primaryKey(),
+  failures: integer('failures').notNull()
+});

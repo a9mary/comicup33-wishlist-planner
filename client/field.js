@@ -1,18 +1,58 @@
 // One same-URL entry per open dialog, including the gallery above details.
 const overlays=[];
+// Browser restoration for same-URL dialog entries can override the list's
+// position after close. Keep a few visible records so removal has a fallback.
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+function listPosition(){
+ const root=$('mine').hidden?$('items'):$('mine');
+ const anchors=[];
+ if(scrollY>0)for(const item of root.querySelectorAll('.card,.witem')){
+  const rect=item.getBoundingClientRect();
+  if(rect.top>=innerHeight&&anchors.length)break;
+  if(rect.bottom>0)anchors.push([item.querySelector('[data-view]').dataset.view,rect.top]);
+  if(anchors.length>=5)break
+ }
+ return {root,y:scrollY,anchors}
+}
+function restoreList(pos){
+ if(!pos||pos.root!==($('mine').hidden?$('items'):$('mine')))return;
+ for(const [id,top] of pos.anchors){
+  const item=pos.root.querySelector('[data-view="'+id+'"]')?.closest('.card,.witem');
+  if(item){scrollBy(0,item.getBoundingClientRect().top-top);return}
+ }
+ scrollTo(0,pos.y)
+}
+const dialogPositions=new WeakMap();
+let returning;
 function present(dialog){
  if(dialog.open)return;
+ hideQuick();
+ const parent=overlays.at(-1);
+ const pos={parent,top:parent?.scrollTop,hash:location.hash,
+  list:!parent&&['detail','removeBox','venue','editBox','cloudBox'].includes(dialog.id)?listPosition():null};
+ dialogPositions.set(dialog,pos);
  dialog.showModal();
  overlays.push(dialog);
  history.pushState({sheet:dialog.id},'');
  dialog.addEventListener('close',()=>{
   if(overlays.at(-1)!==dialog)return;
   overlays.pop();
-  if(history.state?.sheet===dialog.id)history.back()
+  if(history.state?.sheet===dialog.id){returning=pos;history.back()}
  },{once:true})
 }
 window.addEventListener('popstate',e=>{
- while(overlays.length&&overlays.at(-1).id!==e.state?.sheet)overlays.pop().close()
+ let pos=returning;returning=null;
+ while(overlays.length&&overlays.at(-1).id!==e.state?.sheet){
+  const dialog=overlays.pop();
+  pos=dialogPositions.get(dialog);dialog.close()
+ }
+ if(!pos)return;
+ const restore=()=>{
+  if(location.hash!==pos.hash||overlays.at(-1)!==pos.parent)return;
+  if(pos.parent?.open)pos.parent.scrollTop=pos.top;
+  else restoreList(pos.list)
+ };
+ restore();requestAnimationFrame(restore)
 });
 
 function setupFilters(){
@@ -82,13 +122,14 @@ function refreshObservers(){
 function detailControls(d){
  const item=db.wishes[d.id];
  return `<div class="actions"><button class="pink" data-add="${d.id}">${icon('heart')}${item?'移出心愿单':'加入心愿单'}</button>${cpp(d)}</div>`+
- (item?stars(item)+'<p class="rated" role="status">已加入 · '+item.rating+' 星 · '+ratingLabels[priority(item,item.rating)]+(scarce(item)?' · '+(item.hot>=300?'高热度':'仅供现场首发'):'')+'</p>':'')
+ stars(item||{id:d.id,rating:0})+'<p class="rated" role="status">'+
+ (item?'已加入 · '+item.rating+' 星 · '+strategyLabel(item)+(item.hot>=300?' · 高热度':'')+boothHint(item):'点星星即可加入心愿单并评分')+'</p>'
 }
 function updateDetail(){
  if($('detail').open&&$('detailActions'))$('detailActions').innerHTML=detailControls(detailItem)
 }
 function stars(d){
- return `<div class="stars" role="group" aria-label="迫切度，当前 ${d.rating} 星"><span>迫切度</span>${[1,2,3,4,5].map(n=>`<button title="${n} 星" aria-label="设置为 ${n} 星" aria-pressed="${n===d.rating}" data-rate="${d.id}" data-stars="${n}" class="${n<=d.rating?'lit':''}">${icon('star')}</button>`).join('')}</div>`
+ return `<div class="stars" role="group" aria-label="获取意愿，当前 ${d.rating} 星"><span>获取意愿</span>${[1,2,3,4,5].map(n=>`<button type="button" title="${n} 星" aria-label="设置为 ${n} 星" aria-pressed="${n===d.rating}" data-rate="${d.id}" data-stars="${n}" class="${n<=d.rating?'lit':''}">${icon('star')}</button>`).join('')}</div>`
 }
 function thumbnail(w){return 'image/resize,m_lfit,w_'+w+',h_'+Math.round(w*4/3)+'/format,webp/quality,q_70'}
 let saving=false;

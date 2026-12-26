@@ -41,24 +41,60 @@ let subType='',ipFacet='',strict=false,stats;
 const defaults=()=>({wishes:{},follow:[],block:[],order:[],visited:[],hide:false,only:false});
 const key=boot.demo?'mary.cp33.demo.v1':'mary.cp33.v1';
 indexNames(themeRows.map(([s])=>s));
-function read(){
- try{
-  const data={...defaults(),...JSON.parse(localStorage.getItem(key)||'{}')};
+let loadedRaw=null,storageIssue='',personalUnsaved=false;
+const rescueKey=key+'.rescue';
+function decodePersonal(raw){
+  const record=JSON.parse(raw);
+  if(!record?.wishes||typeof record.wishes!=='object'||Array.isArray(record.wishes))throw Error('invalid');
+  const data={...defaults(),...record};
+  for(const field of ['follow','block','order','visited']){
+   if(!Array.isArray(data[field])||!data[field].every(s=>typeof s==='string'))throw Error('invalid')
+  }
+  for(const [id,d] of Object.entries(data.wishes)){
+   if(!d||!Number.isSafeInteger(d.id)||String(d.id)!==id||typeof d.booth!=='string'||typeof d.title!=='string'||
+      !Number.isInteger(d.rating)||d.rating<1||d.rating>5)throw Error('invalid');
+   fixGroup(d)
+  }
   data.block=[...new Set(data.block.map(ipName))];
   data.follow=[...new Set(data.follow.map(ipName))].filter(s=>!data.block.includes(s));
-  for(const item of Object.values(data.wishes))fixGroup(item);
   return data
- }catch{return defaults()}
 }
-let db=read(),room=null;
+function read(track=false){
+ try{
+  const raw=localStorage.getItem(key);
+  const data=raw===null?defaults():decodePersonal(raw);
+  if(track)loadedRaw=raw;
+  return data
+ }catch{
+  storageIssue='读取本机清单失败，已暂停写入。请先备份原始数据。';
+  try{return decodePersonal(localStorage.getItem(rescueKey))}catch{return defaults()}
+ }
+}
+let db=read(true),room=null;
+function writePersonal(next,{checkpoint=false,notify=true}={}){
+ if(storageIssue||localStorage.getItem(key)!==loadedRaw){
+  storageIssue||='本机清单已在别处更改，已暂停写入。请先导出当前清单。';
+  throw Error('protected')
+ }
+ const text=JSON.stringify(next);
+ if(loadedRaw&&loadedRaw!==text){
+  const old=decodePersonal(loadedRaw);
+  if(checkpoint||!localStorage.getItem(rescueKey)||(Object.keys(old.wishes).length&&!Object.keys(next.wishes).length)){
+   localStorage.setItem(rescueKey,loadedRaw)
+  }
+ }
+ localStorage.setItem(key,text);loadedRaw=text;personalUnsaved=false;
+ if(notify)cloudEdited(checkpoint);
+ cloudStatus()
+}
 function toast(msg){$('toast').hidden=false;$('toast').textContent=msg;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,2400)}
 function save(prefsOnly=false){
  try{
   if(room?.active){
-   if(prefsOnly)localStorage.setItem(key,JSON.stringify({...read(),...privatePrefs(db)}));
+   if(prefsOnly)writePersonal({...read(),...privatePrefs(db)});
    else saveShared(db)
-  }else localStorage.setItem(key,JSON.stringify(db))
- }catch{toast('浏览器存储不可用，改动仅本次有效')}
+  }else writePersonal(db)
+ }catch{personalUnsaved=true;cloudStatus();toast(storageIssue||'本机未能保存，改动仅本次有效，请导出备份')}
 }
 const wishes=()=>Object.values(db.wishes);
 function updateNav(){
@@ -122,13 +158,15 @@ function render(){
  for(let i=Math.max(1,Math.min(page-1,max-2));i<=Math.min(max,Math.max(3,page+1));i++)html+=btn(i,i);
  $('pages').innerHTML=max<2?'':html+btn(page+1,'下一页')+`<span class="muted">共 ${max} 页</span><input id="goto" type="number" aria-label="跳转页码" min="1" max="${max}" value="${page}"><button id="jump">跳转</button>`
 }
-function failed(){
+function failed(reason){
  $('items').removeAttribute('aria-busy');
  $('loading').hidden=false;
- $('loading').innerHTML='更新失败，仍显示上次结果。<button data-retry class="pink">重试</button>';
+ if(reason==='version')$('loading').textContent='目录版本已更新，请刷新页面后再搜索。';
+ else $('loading').innerHTML='更新失败，仍显示上次结果。<button data-retry class="pink">重试</button>';
  $('total').textContent=''
 }
 function search(p=1){
+ hideQuick();
  clearTimeout(delay);
  page=p; const id=++request;
  const f={hall:$('hall').value,aisles,q:$('q').value,cat,type:subType,ip:ipFacet,strict,first:$('first').value,status:$('status').value,sort:$('sort').value,only:db.only,hide:db.hide,follow:db.follow,block:db.block,rich:$('rich').checked};
@@ -137,14 +175,14 @@ function search(p=1){
  if(compactView.matches&&$('mine').hidden&&scrollY>$('catalog').offsetTop)scrollTo(0,$('catalog').offsetTop);
  $('statsBtn').disabled=true;
  $('pages').innerHTML='';
- if(db.only&&!db.follow.length){total=0;rows=[];render();return}
+ if(db.only&&!db.follow.length){worker?.postMessage({cancel:true,id});total=0;rows=[];render();return}
  if(!worker){
  try{worker=new Worker(filterScript)}catch{return failed()}
  worker.postMessage({themeNames:themeRows.map(([name])=>name)});
  worker.onerror=()=>{worker.terminate();worker=null;failed()};
  worker.onmessage=({data:r})=>{
  if(r.id!==request)return;
- if(r.error)return failed();
+ if(r.error)return failed(r.error);
  if(r.progress!==undefined){$('loading').textContent='加载目录 '+r.progress+'%';return}
  total=r.count;rows=r.rows;stats=r.stats;render()
  }}
@@ -172,8 +210,13 @@ for(const k of ['only','hide']){
 }
 for(const k of ['sort','status','first','rich'])$(k).onchange=()=>search();
 $('search').onsubmit=e=>{e.preventDefault();search();$('q').blur()};
-$('q').oninput=e=>{clearTimeout(delay);strict=false;$('statsBtn').disabled=true;$('clearSearch').hidden=!$('q').value;if(!e.isComposing)delay=setTimeout(()=>search(),320)};
-$('q').oncompositionend=()=>{clearTimeout(delay);delay=setTimeout(()=>search(),320)};
+function queueSearch(e){
+ clearTimeout(delay);
+ worker?.postMessage({cancel:true,id:++request});
+ strict=false;$('statsBtn').disabled=true;$('clearSearch').hidden=!$('q').value;
+ if(!e.isComposing)delay=setTimeout(()=>search(),420)
+}
+$('q').oninput=$('q').oncompositionend=queueSearch;
 $('reset').onclick=reset;
 
 const themes=preferenceRows(themeRows);
@@ -260,19 +303,18 @@ function groups(){
  return by
 }
 function wItem(d){
- const rank=priority(d,d.rating);
  return `<div class="witem${finished(d)?' marked':''}"><button data-view="${d.id}">${business(d)?'<span class="companyTag">'+esc(d.booth)+'</span>':media(d,160)}</button>
  <div class="wbody"><button class="name" data-view="${d.id}">${esc(d.title)}</button>
  <div class="tags">${route?(business(d)?'企业摊':maker(d)):mapButton(d)}${business(d)?'':' · ❤ '+num(d.hot)+' · '+statusText(d)}</div>
  ${planLine(d)?'<div class="planLine">'+planLine(d)+'</div>':''}
  ${stars(d)}</div>
- <button data-plan="${d.id}" class="recommend r${rank}" aria-label="编辑购买计划">${ratingLabels[rank]} · 计划</button>
+ ${planButton(d)}
  <button data-stamp="${d.id}" aria-haspopup="dialog" aria-label="${d.stamp?stampLabel(d)+'，修改盖戳':'盖戳'}" class="stampBtn">${d.stamp?'<span class="seal '+d.stamp+'">'+stampLabel(d)+'</span>':icon('stamp')+'盖戳'}</button>
  ${cpp(d)}
  <button data-add="${d.id}" aria-label="移出心愿单" title="移出心愿单" class="remove">${icon('close')}</button></div>`
 }
 function wishRows(list){
- if(!route)return list.sort((a,b)=>priority(a,a.rating)-priority(b,b.rating)||a.bRank-b.bRank).map(wItem).join('');
+ if(!route)return list.sort(compareWishes).map(wItem).join('');
  const visits=new Map();
  for(const d of list){
   const name=stopName(d);
@@ -282,22 +324,25 @@ function wishRows(list){
  let html='';
  for(const [name,items] of visits){
   const checked=db.visited.includes(name),again=items.some(revisit);
-  html+=`<section class="${checked&&!again?'done':''}"><div class="row stop">${mapButton(items[0])}<label><input type="checkbox" data-visit="${items[0].id}" ${checked?'checked':''}>已逛</label></div>${items.sort((a,b)=>priority(a,a.rating)-priority(b,b.rating)).map(wItem).join('')}</section>`
+  html+=`<section class="${checked&&!again?'done':''}"><div class="row stop">${mapButton(items[0])}<label><input type="checkbox" data-visit="${items[0].id}" ${checked?'checked':''}>已逛</label></div>${items.length>1&&!finished(items[0])?'<p class="sameBooth">同摊 '+items.length+' 件，可一起办</p>':''}${items.sort(compareWishes).map(wItem).join('')}</section>`
  }
  return html
 }
 function renderMine(){
+ prepareOrder();
  const expanded=$('mine').querySelector('.rules')?.open;
  const by=groups(),all=wishes();
  if(!all.length)onlyRush=false;
  if(!all.some(d=>hallOf(d.booth)===mineHall))mineHall='';
- const show=d=>(!mineHall||mineHall===hallOf(d.booth))&&(!route||!onlyRush||priority(d,d.rating)===0);
+ const show=d=>(!mineHall||mineHall===hallOf(d.booth))&&(!route||!onlyRush||priority(d)===0);
  const stops=new Set(all.filter(d=>show(d)&&!finished(d)&&!visited(d)).map(stopName));
   let header=`<div class="bar"><div><h1>${route?'逛摊路线':room?.active?'共享心愿单':'我的心愿单'} · ${route?'还剩 '+stops.size+' 站':all.length+' 件'}</h1>
- <p class="muted">${room?.active?'全组共享修改，':'仅保存在当前浏览器，'}${route?'可按排调序。已完成的制品沉底，已逛摊位有待取或待领时仍计入剩余。':'点「计划」记价格、开摊时间和限购。'}</p></div>
+ <p class="muted">${room?.active?'全组共享修改，':''}${route?'可按排调序。已完成的制品沉底，已逛摊位有待取或待领时仍计入剩余。':'打星即保存，点「重新排序」更新排内顺序。'}</p></div>
  <div class="actions">${all.length&&!route?'<button id="offline" class="outline">备好离线版</button><button id="checkData" class="outline">核对摊位</button>':''}${all.length&&!route?'<button class="outline" id="excel">导出 Excel</button>':''}<button class="outline" id="files">${all.length?'备份与导入':'导入心愿单'}</button>${route?'<label class="muted"><input type="checkbox" id="skip" '+(hideDone?'checked':'')+'>隐藏已逛</label><button class="outline" id="restore">恢复排序</button>':''}
+ ${all.length&&!route?'<button class="outline" id="sortWishes">重新排序</button>':''}
  ${all.length?'<button class="pink" id="route">'+icon(route?'heart':'pin')+(route?'返回心愿单':'规划路线')+'</button>':''}</div></div>`;
  const todo=[],marked=[];
+ if(!route&&!room?.active)header+='<button id="cloudEntry" type="button" aria-haspopup="dialog"></button>';
  order.forEach((name,index)=>{
   const visible=by.get(name).filter(d=>show(d)&&(!route||!hideDone||!visited(d)));
   for(const target of [todo,marked]){
@@ -306,7 +351,7 @@ function renderMine(){
   }
  });
  if(all.length)header+=summary(all,all.filter(show));
- if(all.length&&!route)header+='<details class="rules"><summary>购买建议怎么算？</summary><p>5 到 1 星依次对应首摊、次摊、优先获取、顺路看看、随缘。可以在计划里手动指定首摊。详情中另行提示热度达到 300 或仅供现场的首发制品。</p><p>核对摊位使用本站 2026-12-24 的 CPP 目录。离线版在此浏览器保存页面、地图和清单缩略图，更新清单后可重新准备。</p></details>';
+ if(all.length&&!route)header+='<details class="rules"><summary>逛摊策略怎么算？</summary><p>星级代表获取意愿。5 星高热度优先冲，低热度可稍晚去。4 星且热度达到 1,000 时建议随缘。仅供现场的首发制品会酌情提前。热度仅供参考，无法反映实时队伍和库存。</p><p>点「计划」查看理由、指定首摊或记录价格和开摊时间。重新排序只调整本机各排内的顺序，不改变路线。已完成和缺货的制品另列。</p><p>核对摊位使用本站当前的制品目录。离线版在此浏览器保存页面、地图和清单缩略图，更新清单后可重新准备。</p></details>';
  function section({name,index,list},pos,visible){
   const move=(step,label,iconName)=>`<button class="move" aria-label="${label}" data-move="${index}" data-to="${visible[pos+step]?.index??''}" ${visible[pos+step]?'':'disabled'}>${icon(iconName)}</button>`;
   const arrows=route&&visible===todo?'<div class="actions">'+move(-1,'上移','up')+move(1,'下移','down')+'</div>':'';
@@ -316,16 +361,21 @@ function renderMine(){
  if(marked.length)html+='<div id="markedList"><div class="row"><h2>完成及缺货 · '+marked.reduce((n,g)=>n+g.list.length,0)+' 件</h2><button id="stampTop">回到顶部</button></div>'+marked.map(section).join('')+'</div>';
  $('mine').innerHTML=header+(html||empty(all.length?'当前筛选下没有其他摊位':'心愿单还是空的，点制品封面上的爱心加入吧','<button class="pink" data-back>浏览制品</button>'));
  if(expanded&&$('mine').querySelector('.rules'))$('mine').querySelector('.rules').open=true;
+ showSortCount();
+ cloudStatus();
  refreshObservers()
 }
+let catalogPosition;
 function navigate(){
+ hideQuick();
  const mine=location.hash==='#wishlist'||location.hash==='#route';
- if(mine&&$('mine').hidden)savedY=scrollY;
+ if(mine&&$('mine').hidden){savedY=scrollY;catalogPosition=listPosition()}
  route=location.hash==='#route';mineHall='';
  $('mine').hidden=!mine;$('catalog').hidden=mine;
  updateNav();
  if(mine){renderMine();countUse(route?'route':'wish')}else refreshObservers();
- window.scrollTo(0,mine?0:savedY)
+ if(!mine&&savedY&&catalogPosition)restoreList(catalogPosition);
+ else window.scrollTo(0,mine?0:savedY)
 }
 function back(){if(!$('mine').hidden)location.hash='';else scrollTo(0,0)}
 $('home').onclick=back;
@@ -333,7 +383,7 @@ $('wish').onclick=()=>{if($('mine').hidden)location.hash='wishlist';else back()}
 window.onhashchange=navigate;
 // Embedded browsers may silently reject window.confirm. Keep removal inside the app.
 let pendingRemoval=null;
-function toggle(d){
+function toggle(d,rating=3){
  const item=db.wishes[d.id];
  if(item){
   if($('removeBox').open)return;
@@ -349,9 +399,9 @@ function toggle(d){
   return
  }
  const {search,stamp,unit,qty,paid,rush,opens,memo,...record}=d;
- db.wishes[d.id]={...record,rating:3};
- toast('已加入心愿单');
- refreshWish(d)
+ db.wishes[d.id]={...record,rating};
+ refreshWish(d);
+ if(!$('detail').open)showQuick(db.wishes[d.id])
 }
 $('removeBox').addEventListener('close',()=>{
  if(!$('removeBox').open)pendingRemoval=null
@@ -368,6 +418,7 @@ $('confirmRemove').onclick=()=>{
  }
  pendingRemoval=null;
  delete db.wishes[item.id];
+ prepareOrder();
  const stop=stopName(item);
  if(!wishes().some(x=>stopName(x)===stop))db.visited=db.visited.filter(x=>x!==stop);
  $('removeBox').close();
@@ -416,7 +467,8 @@ document.addEventListener('click',e=>{
  }
  if('back' in a)back();
  if(b.id==='route')location.hash=route?'wishlist':'route';
- if(a.rate&&db.wishes[a.rate]){db.wishes[a.rate].rating=+a.stars;save();updateDetail();if(!$('mine').hidden)renderMine()}
+ if(a.rate)rateWish(b);
+ if(b.id==='sortWishes')sortWishes();
  if(a.move!==undefined){
  const i=+a.move,j=+a.to;
  [order[i],order[j]]=[order[j],order[i]];db.order=order.slice();save();renderMine()
@@ -433,5 +485,13 @@ $('mine').onchange=e=>{
  renderMine()
 };
 window.addEventListener('storage',e=>{
- if(e.key===key){db=room?.active?{...db,...privatePrefs(read())}:read();drawPrefs();updateNav();updateDetail();if(!$('mine').hidden)renderMine();search()}
+ if(e.key!==key||personalUnsaved)return;
+ if(e.newValue===null){storageIssue='本机数据被移除，已暂停写入。请先导出清单。';cloudStatus();return}
+ const before=activePrefs();
+ const stored=read(true);
+ if(storageIssue){cloudStatus();return}
+ Object.assign(db,privatePrefs(stored));
+ if(!room?.active)setActiveList(stored);
+ drawPrefs();
+ if(before!==activePrefs())search()
 });

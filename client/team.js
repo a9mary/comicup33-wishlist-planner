@@ -58,11 +58,14 @@ function statusLine(text){
  if(room&&$('teamBox').open)$('teamProgress').textContent=room.active?$('teamStatus').textContent:'当前使用个人清单'
 }
 function setActiveList(list){
+ const pos=$('mine').hidden?null:listPosition();
  db={...privatePrefs(db),...asList(list)};
+ const quick=$('quickRating').querySelector('[data-rate]');
+ if(quick&&!db.wishes[quick.dataset.rate])hideQuick();
  if($('stampBox').open&&!db.wishes[stampingId])$('stampBox').close();
  updateDetail();
  updateNav();
- if(!$('mine').hidden)renderMine();
+ if(!$('mine').hidden){renderMine();restoreList(pos)}
  for(const b of document.querySelectorAll('.saver')){
   const id=+b.dataset.add;
   if(b.classList.contains('on')!==!!db.wishes[id])b.outerHTML=saver({id})
@@ -79,7 +82,8 @@ function changeMode(active){
  activeClients=0;heartbeat=0;
  if(room)room.active=active;
  persistRoom();showMode();hideDone=false;
- setActiveList(active?room.pending||room.base:read());
+ setActiveList(active?room.pending||room.base:read(true));
+ cloudModeChanged();
  statusLine(active?'同步中…':'');
  if(active)pullSoon(0)
 }
@@ -296,3 +300,4 @@ drawPrefs();drawCats();render();navigate();if(db.only||db.hide)search();
 if(room?.active){statusLine(room.missing?'协作已结束 · 仅本机':room.pending?'待同步':'同步中…');pullSoon(0)}
 window.addEventListener('hashchange',receiveInvite);
 receiveInvite();
+initCloud();

@@ -1,0 +1,6 @@
+/admin/*
+  Cache-Control: private, no-store
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

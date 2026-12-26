@@ -15,6 +15,13 @@
       "when": 1798113313963,
       "tag": "0001_perpetual_exodus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798256489644,
+      "tag": "0002_personal_archives",
+      "breakpoints": true
     }
   ]
 }

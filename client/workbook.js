@@ -31,9 +31,10 @@ function packSheets(files){
 }
 function wishWorkbook(){
  const by=groups(),wish=[],routeRows=[];
- const headers=['馆排','摊位号','摊位名','制品标题','购买进度','星级','优先建议','摊位进度','原作 IP','类型','售卖状态','首发','热度','社团','作者','CPP 详情','制品 ID','单价','数量','实付','开摊','备注'];
+ prepareOrder();
+ const headers=['馆排','摊位号','摊位名','制品标题','购买进度','获取意愿','逛摊策略','摊位进度','原作 IP','类型','售卖状态','首发','热度','社团','作者','CPP 详情','制品 ID','单价','数量','实付','开摊','备注'];
  const widths=[14,17,22,46,14,8,14,14,25,13,13,10,10,24,32,42,13,12,9,12,12,30];
- const fields=d=>[groupName(d),d.booth||'待定',d.boothName,d.title,stampLabel(d),d.rating,ratingLabels[priority(d,d.rating)],visited(d)?'已逛':'未逛',d.theme,d.type,d.status,d.first?'是':'否',d.hot,d.circle,d.authors,boot.demo||business(d)?'':'https://www.allcpp.cn/d/'+d.id+'.do',business(d)?'':d.id,d.unit!=null?d.unit/100:'',d.qty||1,paidItem(d)&&d.paid!=null?d.paid/100:'',d.opens||'',d.memo||''];
+ const fields=d=>[groupName(d),d.booth||'待定',d.boothName,d.title,stampLabel(d),d.rating,strategyLabel(d),visited(d)?'已逛':'未逛',d.theme,d.type,d.status,d.first?'是':'否',d.hot,d.circle,d.authors,boot.demo||business(d)?'':'https://www.allcpp.cn/d/'+d.id+'.do',business(d)?'':d.id,d.unit!=null?d.unit/100:'',d.qty||1,paidItem(d)&&d.paid!=null?d.paid/100:'',d.opens||'',d.memo||''];
  const markedWish=[],markedRoute=[];
  let number=0;
  for(const name of order){
@@ -43,11 +44,10 @@ function wishWorkbook(){
    if(!stops.has(key))stops.set(key,[]);
    stops.get(key).push(d)
   }
-  const highFirst=(a,b)=>priority(a,a.rating)-priority(b,b.rating)||a.bRank-b.bRank;
-  for(const d of [...items].sort(highFirst))(finished(d)?markedWish:wish).push(fields(d));
+  for(const d of [...items].sort(compareWishes))(finished(d)?markedWish:wish).push(fields(d));
   for(const list of stops.values()){
    number++;
-   for(const d of list.sort(highFirst))(finished(d)?markedRoute:routeRows).push([number,...fields(d)])
+   for(const d of list.sort(compareWishes))(finished(d)?markedRoute:routeRows).push([number,...fields(d)])
   }
  }
  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';

@@ -98,7 +98,7 @@ function checkBackup(data){
    d[k]=v
   }
   if(!d.id||seen.has(d.id)||d.first>1||d.rating<1||d.rating>5||!typesByCat[d.cat]?.includes(d.type)||d.hall>9&&d.hall!==99||!/^[A-Z甲乙丙丁戊己庚辛壬癸]*$/.test(d.row))fail();
-  if(d.cover&&!/^\/?[\w./%-]+$/.test(d.cover))d.cover='';
+  if(d.cover&&!/^\/?[\w./%-]+(?:\.\(null\))?$/.test(d.cover))d.cover='';
   if(!planValid(record))fail();
   for(const k of ['stamp','rush','unit','qty','paid','opens','memo'])if(record[k]!==undefined)d[k]=record[k];
   seen.add(d.id);return fixGroup(d)
@@ -147,7 +147,7 @@ $('mergeBtn').onclick=()=>{
   if(!old)next.wishes[d.id]=d;
   else if(d.stamp&&!old.stamp)next.wishes[d.id]={...old,stamp:d.stamp}
  }
- try{if(room?.active)saveShared(next);else localStorage.setItem(key,JSON.stringify(next))}
+ try{if(room?.active)saveShared(next);else writePersonal(next,{checkpoint:true})}
  catch{$('fileStatus').textContent='存储空间不足或无法写入，原清单未改动。';return}
  db=next;pending=null;$('fileBox').close();renderMine();updateNav();
  document.querySelectorAll('.saver').forEach(b=>{const d=db.wishes[b.dataset.add];if(d)b.outerHTML=saver(d)});

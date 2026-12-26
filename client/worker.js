@@ -1,6 +1,7 @@
 // The site bundler prepends shared.js, the catalog metadata and the rank index URL.
 const parts=new Map();
-let token=0,lastKey='',found,themeNames,rankRequest;
+let token=0,themeNames,rankRequest,pending;
+const recent=new Map();
 async function unpack(url){
  for(let attempt=0;;attempt++){
   const controller=new AbortController();
@@ -16,9 +17,9 @@ async function unpack(url){
 }
 function part(n){
  if(!parts.has(n))parts.set(n,(async()=>{
-   const data=await unpack('data/'+n+'.bin'+(typeof n==='string'?'?v=7':''));
+   const data=await unpack('data/'+n+'.bin');
    const json=JSON.parse(new TextDecoder().decode(data));
-   if(typeof n==='number'&&json.length!==Math.min(boot.size,boot.count-n*boot.size))throw Error('size');
+   if(json.length!==Math.min(boot.size,boot.count-n*boot.size))throw Error('size');
    return json.map(decode)
  })().catch(e=>{parts.delete(n);throw e}));
  return parts.get(n)
@@ -51,8 +52,7 @@ async function loadParts(indices,id){
  }
  await Promise.all(Array.from({length:Math.min(4,indices.length)},next))
 }
-const allParts=Array.from({length:boot.parts},(_,i)=>i);
-let ipKey='',positions,ipStats,stats;
+let ipKey='',positions,ipStats;
 function tally(){
  const themes=new Map(),types={};
  return {
@@ -89,39 +89,58 @@ async function ipPage(id,f,start){
  const rows=await Promise.all(hits.map(async i=>i<boot.first.length?decode(boot.first[i]):(await part(shard(i)))[i%boot.size]));
  if(id===token)postMessage({id,rows,count:positions.length,stats:ipStats})
 }
+async function remotePage(id,page,filters){
+ const {only,hide,follow,block,...f}=filters;
+ if(only||hide&&block.length){
+  const accept=makeMatcher(filters);
+  f.allowed=[];
+  themeNames.concat('').forEach((name,i)=>{if(accept(name))f.allowed.push(i)})
+ }
+ const body=JSON.stringify({version:searchVersion,page,f});
+ const hit=recent.get(body);
+ if(hit&&hit.until>Date.now()){postMessage({id,...hit.result});return}
+ const controller=pending=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch('/api/search',{method:'POST',signal:controller.signal,
+   headers:{'Content-Type':'application/json'},body});
+  if(response.status===409){
+   if(id===token)postMessage({id,error:'version'});
+   return
+  }
+  if(!response.ok)throw Error('search '+response.status);
+  const {version,count,rows,stats}=await response.json();
+  if(id!==token)return;
+  if(version!==searchVersion||!Number.isInteger(count)||count<0||count>boot.count||
+   rows.length!==Math.max(0,Math.min(boot.page,count-(page-1)*boot.page)))throw Error('search response');
+  stats.themes=stats.themes.map(([t,n])=>[ipName(themeNames[t]||''),n]);
+  const result={count,rows:rows.map(decode),stats};
+  if(recent.size>=12)recent.delete(recent.keys().next().value);
+  recent.set(body,{until:Date.now()+120000,result});
+  postMessage({id,...result})
+ }finally{
+  clearTimeout(timer);
+  if(pending===controller)pending=null
+ }
+}
 onmessage=async({data})=>{
  if(data.themeNames){themeNames=data.themeNames;indexNames(themeNames);return}
  const {id,page,f}=data;
  token=id;
+ pending?.abort();
+ if(data.cancel)return;
  try{
  const start=(page-1)*boot.page;
  const {terms}=queryPlan(f.q,f.strict);
  if(!f.rich&&!terms.length&&!f.first&&!f.status&&f.sort==='hot'){
   if(f.hall||f.ip||f.type||f.cat||f.only||(f.hide&&f.block.length)){
-   if(!allParts.every(i=>parts.has(i))){
-    await ipPage(id,f,start);
-    return
-   }
+   await ipPage(id,f,start);
+   return
   }else{
    const rows=page===1?boot.first.map(decode):(await part(Math.floor(start/boot.size))).slice(start%boot.size,start%boot.size+boot.page);
    if(id===token)postMessage({id,rows,count:boot.count});return
   }
  }
- const key=JSON.stringify(f);
- if(key!==lastKey){
- const ids=f.rich?['details/cards']:allParts;
- await loadParts(ids,id);
- if(id!==token)return;
- const all=await Promise.all(ids.map(part));
- if(id!==token)return;
- const accepted=makeMatcher(f),sum=tally();
- found=[];
- for(const list of all)for(const d of list)if(matches(d,f,terms,accepted)){found.push(d);sum.add(d.theme,d.type)}
- if(f.sort==='bRank')found.sort((a,b)=>a.bRank-b.bRank);
- lastKey=key;stats=sum.finish()
- }
- if(id!==token)return;
- const rows=found.slice(start,start+boot.page).map(({search,...row})=>row);
- postMessage({id,rows,count:found.length,stats});
+ await remotePage(id,page,f)
  }catch(e){if(id===token){token=-1;postMessage({id,error:String(e)})}}
 }

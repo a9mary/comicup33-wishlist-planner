@@ -50,6 +50,7 @@ function summary(all,visible){
 function plan(id){
  editItem=db.wishes[id];if(!editItem)return;
  $('planTitle').textContent=editItem.title;
+ showStrategy(editItem);
  $('rush').checked=!!editItem.rush;
  for(const k of ['unit','paid'])$(k).value=editItem[k]!=null?editItem[k]/100:'';
  $('qty').value=editItem.qty||1;$('opens').value=editItem.opens||'';$('memo').value=editItem.memo||'';
@@ -88,7 +89,7 @@ async function checkData(button){
    if(d.booth!==booth||d.hot!==hot||d.status!==status||d.boothName!==boothName||d.bRank!==bRank)updates.push([d,{booth,boothName,hot,status,bRank}])
   }
   if(!updates.length){toast('与本站目录匹配的制品未发现变更');return}
-  if(!confirm((active?'全组共享清单':'个人清单')+'有 '+updates.length+' 件资料更新，摊位变更 '+changes.length+' 件。按本站 12 月 24 日目录更新？\n'+changes.join('\n')))return;
+  if(!confirm((active?'全组共享清单':'个人清单')+'有 '+updates.length+' 件资料更新，摊位变更 '+changes.length+' 件。按本站当前目录更新？\n'+changes.join('\n')))return;
   for(const [d,patch] of updates)fixGroup(Object.assign(d,patch));
   db.visited=db.visited.filter(k=>wishes().some(d=>stopName(d)===k));
   groups();if(db.order.length)db.order=order.slice();
@@ -100,7 +101,7 @@ $('feedback').onclick=async()=>{
  present($('feedbackBox'));
  try{
   const {default:qr}=await import('./qr.js?v=2.0.4');
-  const code=qr(0,'M');code.addData('https://github.com/a9mary/cp33/issues');code.make();
+  const code=qr(0,'M');code.addData('https://github.com/a9mary/comicup33-wishlist-planner/issues');code.make();
   $('profileQR').innerHTML=code.createSvgTag({cellSize:5,scalable:true})
  }catch{}
 };

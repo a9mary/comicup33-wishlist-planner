@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
+    "test": "node test/strategy.cjs && node test/archive-catalog.cjs && node test/archive.cjs && node test/search.cjs",
+    "test:browser": "node test/mobile.cjs && node test/wishes.cjs && node test/cloud.cjs && node test/admin.cjs",
     "check": "node --check dist/client/catalog.js && node --check dist/client/filter.js && node --check dist/server/index.js",
     "db:migrate:local": "wrangler d1 migrations apply cp33-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply cp33-db --remote --config wrangler.production.jsonc",
