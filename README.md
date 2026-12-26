@@ -6,6 +6,10 @@
 
 ## 三步上手
 
+| ① 制品筛选 | ② 心愿单 | ③ 逛摊路线 |
+| :---: | :---: | :---: |
+| [![搜索 MyGO 并筛选图本，点爱心收藏](docs/mobile/filter.png)](docs/mobile/filter.png) | [![在心愿单给制品打星，点「规划路线」](docs/mobile/wishlist.png)](docs/mobile/wishlist.png) | [![同摊两件制品排在一起，勾选已逛后还剩两站](docs/mobile/route.png)](docs/mobile/route.png) |
+
 1. **搜制品**　搜「MyGO」找本子和吧唧，也能搜作者、社团或摊位号。
 2. **加心愿单**　点爱心收藏，越想要就打越多星。点「计划」可记价格、数量和开摊时间。
 3. **逛摊**　打开「心愿单」→「规划路线」。逛完勾「已逛」，买到就「盖戳」。
